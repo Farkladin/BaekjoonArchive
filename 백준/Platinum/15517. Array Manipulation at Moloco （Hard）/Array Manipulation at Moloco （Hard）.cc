@@ -1,75 +1,54 @@
 #include "bits/stdc++.h"
-
 using namespace std;
-
-using ll = long long;
-
-class FenwickTree {
-    int n;
-    vector<ll> arr;
+constexpr int n=1<<20;
+struct Data{
+    int x,idx;
+}arr[n|3],tmp[n|3];
+using ll=long long;
+int ans[n|3];
+bool solve(){
+    int N;cin>>N;
+    if (N==0) return false;
+        for(int i=0;i<N;i++){
+        cin>>arr[i].x;
+        arr[i].idx=i;
+    }
+    fill(arr+N,arr+n,Data{INT_MAX, N});
     
-public:
-    FenwickTree(int size):n(size), arr(size+1,0) {}
-    
-    void add(int p, ll dx) {
-        for (; p<=n; p+=p&-p) {
-            arr[p] += dx;
+    for(int k=2;k<=n;k<<=1){
+        for(int j=0;j<n;j+=k){
+            {
+                const int t=k>>1;
+                int i1=j,i2=j+t,i=j;
+                while(i<j+k){
+                    if(i1>=j+t)goto useRight;
+                    if(i2>=j+k)goto useLeft;
+                    if(arr[i1].x < arr[i2].x)goto useLeft;
+                    else goto useRight;
+                    
+                    useLeft:{
+                        tmp[i++]=arr[i1++];
+                        continue;
+                    }
+                    useRight:{
+                        ans[arr[i2].idx] += i1 - j;
+                        tmp[i++]=arr[i2++];
+                        continue;
+                    }
+                }
+            }
+            for(int i=j;i<j+k;i++){
+                arr[i]=tmp[i];
+            }
         }
     }
     
-    ll prefixSum(int pos) const {
-        if (pos>n) return 0;
-        ll ret = 0;
-        for (; pos>0; pos-=pos&-pos) {
-            ret += arr[pos];
-        }
-        return ret;
-    }
-    
-    ll rangeSum(int le, int ri) const {
-        if (le>ri || le > n || ri > n) return 0;
-        return prefixSum(ri) - prefixSum(le-1);
-    }
-};
-
-struct Data {
-    int x,pos,i;
-} arr[1000'005];
-
-
-inline bool cmpx(const Data &a, const Data &b) {
-    return a.x < b.x;
-}
-
-inline bool cmpi(const Data &a, const Data &b) {
-    return a.i < b.i;
+    for (int i=0; i<N; ++i) cout <<ans[i]<<"\n";
+    return true;
 }
 
 int main() {
-    ios_base::sync_with_stdio(false); cin.tie(NULL);
-    int n; cin>>n;
-    for (int i=1; i<=n; ++i) {
-        cin >> arr[i].x;
-        arr[i].i = i;
-    }
-    sort(arr+1,arr+1+n,cmpx);
-    arr[0].x = -21e8;
-    for (int i=1; i<=n; ++i) {
-        if (arr[i-1].x < arr[i].x) {
-            arr[i].pos = arr[i-1].pos + 1;
-        } else {
-            arr[i].pos = arr[i-1].pos;
-        }
-    }
-    
-    sort(arr+1,arr+1+n,cmpi);
-    FenwickTree fw(n);
-    
-    
-    for (int i=1; i<=n; ++i) {
-        cout << fw.rangeSum(1,arr[i].pos-1) << "\n";
-        fw.add(arr[i].pos, 1);
-    }
-    
+    ios_base::sync_with_stdio(false);cin.tie(NULL);
+    (void)solve();
     return 0;
 }
